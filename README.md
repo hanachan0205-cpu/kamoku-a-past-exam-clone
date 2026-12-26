@@ -20,10 +20,23 @@
 - 回答すると即判定＋モーダル表示。解説は外部リンク（ある問題のみ）＋
   サイト内解説（390問分）
 - 全体／ジャンル別成績（母数842問）
+- 日本語／ミャンマー語切替（左下固定ボタン。全842問の問題文・選択肢と画面表示が切り替わり、
+  言語設定は端末に保存されます。サイト内解説がある390問は解説も切り替わります。
+  図・選択肢画像の中の日本語は翻訳されません）
+  - ミャンマー語訳は機械翻訳（Gemini）で、ネイティブ確認は行っていません
 - 問題報告は端末内保存＋コピーのみ（外部送信なし）
 - PWA対応（ホーム画面追加・オフライン表示）
 
 ## Google同期
+
+- 公開ドメイン `kamoku-a-past-exam-clone.vercel.app` は、Firebaseプロジェクト
+  「kamoku-a」の承認済みドメインへ追加済みです（別ドメインで公開する場合は
+  そのドメインの追加が別途必要です）
+- 認証は同一ドメイン方式です。`vercel.json` の rewrites で `/__/auth/*` を
+  `https://kamoku-a.firebaseapp.com/__/auth/*` へ中継し、localhost以外では
+  `authDomain` を自ドメインに上書きして初期化します（`firebase-config.js` の値は不変）。
+  リダイレクト方式で戻ったときのログイン状態が、ブラウザのストレージ制限で
+  切れる問題への対策です
 
 - 既存Firebaseプロジェクト「kamoku-a」を使用し、保存先は
   `users/{uid}/apps/kamoku-a-past-exam`（科目A 40days／OIC／科目Bとは別）
@@ -57,4 +70,5 @@
 4. Firebaseコンソール → プロジェクト「kamoku-a」→ Authentication → Settings →
    **承認済みドメイン**に、新しいVercelドメイン（例: `xxxx.vercel.app`）を追加する
    - これをしないとGoogleログインで `auth/unauthorized-domain` エラーになります
+   - 現在の公開ドメイン `kamoku-a-past-exam-clone.vercel.app` は追加済みです
 5. 公開URLを開き、トップ表示とGoogleログイン・同期を確認する

@@ -1,5 +1,5 @@
 /* 過去問アプリ（科目A） Service Worker */
-var CACHE = "kamoku-a-past-exam-v3";
+var CACHE = "kamoku-a-past-exam-v4";
 var ASSETS = [
   "./",
   "./index.html",

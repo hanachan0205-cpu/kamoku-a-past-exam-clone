@@ -1,5 +1,11 @@
 {
   "cleanUrls": false,
+  "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://kamoku-a.firebaseapp.com/__/auth/:path*"
+    }
+  ],
   "headers": [
     {
       "source": "/manifest.json",

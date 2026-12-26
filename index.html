@@ -46,7 +46,7 @@ header.site{
 }
 header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; text-align:center}
 .body{padding:24px 28px 32px}
-@media (max-width:560px){ .body{padding:20px 16px 28px} header.site h1{font-size:22px} }
+@media (max-width:560px){ .body{padding:20px 16px 28px} header.site h1{font-size:22px} body.my header.site h1{font-size:19px} }
 .sync-bar{
   display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:space-between;
   background:var(--status-bg); border-radius:var(--radius-inner); padding:10px 14px; margin-bottom:24px;
@@ -70,7 +70,7 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
 .candidate strong{color:var(--ink); font-variant-numeric:tabular-nums}
 .start-row{text-align:center; margin:8px 0 28px}
 .start-btn{
-  width:170px; height:56px; border:none; border-radius:12px;
+  min-width:170px; max-width:100%; min-height:56px; padding:10px 22px; border:none; border-radius:12px;
   background:var(--green); color:#fff; font-size:20px; font-weight:700;
 }
 .start-btn:disabled{background:#9aa7b1}
@@ -168,12 +168,18 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
   .modal-backdrop{transition:opacity 150ms ease-out}
 }
 .hidden{display:none !important}
+#langBtn{
+  position:fixed; left:20px; z-index:9999;
+  bottom:calc(20px + max(env(safe-area-inset-bottom,0px), 0px));
+  background:var(--blue); color:#fff; border:none; border-radius:99px;
+  padding:12px 20px; font-weight:700; box-shadow:0 4px 18px rgb(0 0 0 / .25); min-height:48px;
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="card">
-    <header class="site"><h1>過去問アプリ</h1></header>
+    <header class="site"><h1 id="siteTitle">過去問アプリ</h1></header>
     <div class="body">
       <section id="viewTop">
         <div class="sync-bar">
@@ -181,22 +187,22 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
           <button type="button" class="sync-btn hidden" id="syncBtn">Googleでログインして同期</button>
         </div>
         <div class="field">
-          <label for="selMode">出題モード:</label>
+          <label for="selMode" id="lblMode">出題モード:</label>
           <select id="selMode">
             <option value="random" selected>ランダムモード</option>
             <option value="sequential">順番モード</option>
           </select>
         </div>
         <div class="field">
-          <label for="selExam">試験時期:</label>
+          <label for="selExam" id="lblExam">試験時期:</label>
           <select id="selExam"></select>
         </div>
         <div class="field">
-          <label for="selGenre">分野:</label>
+          <label for="selGenre" id="lblGenre">分野:</label>
           <select id="selGenre"></select>
         </div>
         <div class="field">
-          <label for="selTarget">出題対象:</label>
+          <label for="selTarget" id="lblTarget">出題対象:</label>
           <select id="selTarget">
             <option value="all" selected>全部</option>
             <option value="wrong">間違えた問題だけ</option>
@@ -204,7 +210,7 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
           </select>
         </div>
         <div class="field">
-          <label for="selCount">出題数:</label>
+          <label for="selCount" id="lblCount">出題数:</label>
           <select id="selCount">
             <option value="ALL">全部</option>
             <option value="5">5問</option>
@@ -219,14 +225,14 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
           <button type="button" class="start-btn" id="startBtn">出題開始</button>
         </div>
         <div class="field">
-          <div class="url-label">現在の条件のURL（保存・共有用）:</div>
+          <div class="url-label" id="urlLabel">現在の条件のURL（保存・共有用）:</div>
           <textarea class="url-box" id="condUrl" readonly rows="2"></textarea>
           <div class="copy-row">
             <button type="button" class="copy-btn" id="copyUrlBtn">URLをコピー</button>
           </div>
         </div>
         <div class="field">
-          <label for="inpQ">問題番号指定（カンマ(,)区切り）:</label>
+          <label for="inpQ" id="lblQ">問題番号指定（カンマ(,)区切り）:</label>
           <input type="text" id="inpQ" inputmode="numeric" placeholder="例: 19,20（指定するとその問題だけ出題されます）">
         </div>
         <div class="stats" id="topStats"></div>
@@ -248,7 +254,7 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
       </section>
 
       <section id="viewFinish" class="hidden finish">
-        <h2>おつかれさまでした！</h2>
+        <h2 id="finishTitle">おつかれさまでした！</h2>
         <p class="score" id="finishScore"></p>
         <div class="stats" id="finishStats"></div>
         <p style="margin-top:28px">
@@ -278,7 +284,7 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
     <h3 id="reportTitle">問題報告</h3>
     <p class="note" id="reportTarget"></p>
     <textarea id="reportText" placeholder="問題文・選択肢・正解などの誤りを書いてください"></textarea>
-    <p class="note">報告は外部へ送信されず、この端末に保存されます。「内容をコピー」でコピーして、必要な相手へ貼り付けて送ってください。</p>
+    <p class="note" id="reportNote">報告は外部へ送信されず、この端末に保存されます。「内容をコピー」でコピーして、必要な相手へ貼り付けて送ってください。</p>
     <div class="modal-actions">
       <button type="button" class="ghost-btn" id="reportCancelBtn">キャンセル</button>
       <button type="button" class="ghost-btn" id="reportCopyBtn">内容をコピー</button>
@@ -287,6 +293,7 @@ header.site h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.04em; 
   </div>
 </div>
 
+<button id="langBtn" type="button">日本語 / မြန်မာဘာသာ</button>
 <script src="questions.js"></script>
 <script src="firebase-config.js"></script>
 <script>
@@ -307,6 +314,139 @@ function esc(s){
   return String(s == null ? "" : s)
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
     .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+/* ---------- 日本語 / ミャンマー語 ---------- */
+var LANG_KEY = "kamoku-a-past-exam:lang";
+var lang = "ja";
+try {
+  lang = localStorage.getItem(LANG_KEY) ||
+         localStorage.getItem("past40_lang") ||
+         localStorage.getItem("fe42_lang") || "ja";
+} catch(e){}
+if (lang !== "my") lang = "ja";
+var GENRE_MY = {
+  C: "Computer System (コンピュータシステム)",
+  N: "Network နှင့် Security (ネットワークとセキュリティ)",
+  M: "Management နှင့် Strategy (マネジメントと戦略)",
+  D: "Database (データベース技術)",
+  S: "System Development (システム開発基礎)",
+  O: "အခြား (その他)"
+};
+var I18N = {
+  ja: {
+    docTitle: "過去問アプリ（科目A）", title: "過去問アプリ",
+    syncChecking: "同期状態を確認中…",
+    lblMode: "出題モード:", modeRandom: "ランダムモード", modeSeq: "順番モード",
+    lblExam: "試験時期:", lblGenre: "分野:", lblTarget: "出題対象:",
+    targetAll: "全部", targetWrong: "間違えた問題だけ", targetUnanswered: "未回答だけ",
+    lblCount: "出題数:", all: "全部", recent3: "直近3年",
+    year: function(y){ return "令和" + y + "年"; },
+    yearMonth: function(y,m){ return "令和" + y + "年" + m + "月"; },
+    countOpt: function(n){ return n + "問"; },
+    start: "出題開始",
+    urlLabel: "現在の条件のURL（保存・共有用）:", copyUrl: "URLをコピー",
+    lblQ: "問題番号指定（カンマ(,)区切り）:",
+    qPlaceholder: "例: 19,20（指定するとその問題だけ出題されます）",
+    candQ: function(n){ return "問題番号指定: <strong>" + n + "問</strong>が出題されます"; },
+    candQNone: "指定された問題番号が見つかりません。",
+    candNone: "条件に合う問題がありません。条件を変えてください。",
+    cand: function(n,t){ return "条件に合う問題: <strong>" + n + "問</strong>（うち <strong>" + t + "問</strong>を出題）"; },
+    statsTop: "全体成績（最新回答）", statsSession: "今回の成績",
+    thGenre: "分野", thOk: "正解", thNg: "不正解", thAnswered: "回答数 / 母数", thRate: "正解率",
+    overall: "全体",
+    statusNum: "問題番号", statusCur: "現在", statusOf: function(n){ return n + "問目"; },
+    statusOk: "⭕ 正答", statusNg: "❌ 誤答", statusRate: "正解率",
+    report: "問題報告", genreBadge: function(n){ return "ジャンル: " + n; },
+    qNum: function(n){ return "問 " + n; },
+    figAlt: "問題の図", choiceAlt: function(m){ return "選択肢" + m + "の図"; },
+    figMissing: "この問題の図データが取得できていません。",
+    figMissingLink: "下の「解説を見る」先のページで図を確認してください。",
+    choiceImgMissing: "（選択肢の図データが取得できていません）",
+    verdictOk: "⭕正解", backTop: "トップへ戻る",
+    finishTitle: "おつかれさまでした！",
+    finishScore: function(n,ok,rate){ return n + "問中 " + ok + "問正解（正解率 " + rate + "%）"; },
+    resultOk: "正解", resultNg: "不正解",
+    answerLine: function(m){ return "正答は「" + m + "」です"; },
+    expLink: "解説を見る", expShow: "サイト内解説", expHide: "解説を閉じる",
+    stay: "今の問題", next: "次の問題へ", seeResult: "結果を見る",
+    reportTitle: "問題報告",
+    reportTarget: function(num, app){ return "対象: 問題番号 " + num + (app ? "（令和" + app[0] + "年" + app[1] + "月 問" + app[2] + "）" : ""); },
+    reportPlaceholder: "問題文・選択肢・正解などの誤りを書いてください",
+    reportNote: "報告は外部へ送信されず、この端末に保存されます。「内容をコピー」でコピーして、必要な相手へ貼り付けて送ってください。",
+    cancel: "キャンセル", reportCopy: "内容をコピー", reportSave: "保存する",
+    reportEmpty: "報告内容を入力してください。",
+    reportSaved: "この端末に保存しました（外部へは送信されていません）。",
+    reportCopied: "報告内容をコピーしました。", urlCopied: "条件URLをコピーしました。",
+    copyFail: "コピーできませんでした。手動で選択してコピーしてください。",
+    reportCopyHead: function(num){ return "【問題報告】問題番号 " + num + "\n"; },
+    syncUnconfigured: "同期未設定（この端末のみに保存）",
+    syncSignedOut: "未ログイン（この端末のみに保存）",
+    syncLogin: "Googleでログインして同期", syncLogout: "ログアウト",
+    syncing: "同期中", syncError: "同期エラー",
+    syncLoadFail: "Firebaseを読み込めませんでした"
+  },
+  my: {
+    docTitle: "ယခင်မေးခွန်း App (科目A)", title: "ယခင်မေးခွန်း App (過去問アプリ)",
+    syncChecking: "Sync အခြေအနေ စစ်ဆေးနေသည်…",
+    lblMode: "မေးခွန်းထုတ်နည်း (出題モード):", modeRandom: "Random Mode (ランダムモード)", modeSeq: "အစဉ်လိုက် Mode (順番モード)",
+    lblExam: "စာမေးပွဲ ကာလ (試験時期):", lblGenre: "နယ်ပယ် (分野):", lblTarget: "ပစ်မှတ် (出題対象):",
+    targetAll: "အားလုံး (全部)", targetWrong: "မှားနေသော မေးခွန်းများသာ (間違えた問題だけ)", targetUnanswered: "မဖြေရသေးသော မေးခွန်းများသာ (未回答だけ)",
+    lblCount: "မေးခွန်း အရေအတွက် (出題数):", all: "အားလုံး (全部)", recent3: "နောက်ဆုံး 3 နှစ် (直近3年)",
+    year: function(y){ return "Reiwa " + y + " နှစ် (令和" + y + "年)"; },
+    yearMonth: function(y,m){ return "Reiwa " + y + " နှစ် " + m + " လ (令和" + y + "年" + m + "月)"; },
+    countOpt: function(n){ return "မေးခွန်း " + n + " ခု"; },
+    start: "စတင်ရန် (出題開始)",
+    urlLabel: "လက်ရှိ အခြေအနေ၏ URL (သိမ်းဆည်း・မျှဝေရန်):", copyUrl: "URL ကို ကူးယူရန် (コピー)",
+    lblQ: "မေးခွန်း နံပါတ် သတ်မှတ်ရန် (カンマ(,)区切り):",
+    qPlaceholder: "ဥပမာ: 19,20 (သတ်မှတ်လျှင် ထိုမေးခွန်းများသာ ထုတ်မည်)",
+    candQ: function(n){ return "မေးခွန်း နံပါတ် သတ်မှတ်ချက်: <strong>မေးခွန်း " + n + " ခု</strong> ထုတ်မည်"; },
+    candQNone: "သတ်မှတ်ထားသော မေးခွန်း နံပါတ်ကို ရှာမတွေ့ပါ။",
+    candNone: "အခြေအနေနှင့် ကိုက်ညီသော မေးခွန်း မရှိပါ။ အခြေအနေ ပြောင်းပါ။",
+    cand: function(n,t){ return "ကိုက်ညီသော မေးခွန်း: <strong>" + n + " ခု</strong> (ထိုအနက် <strong>" + t + " ခု</strong> ထုတ်မည်)"; },
+    statsTop: "စုစုပေါင်း ရလဒ် (全体成績・最新回答)", statsSession: "ယခုအကြိမ် ရလဒ် (今回の成績)",
+    thGenre: "နယ်ပယ် (分野)", thOk: "အဖြေမှန် (正解)", thNg: "အဖြေမှား (不正解)", thAnswered: "ဖြေဆိုပြီး / စုစုပေါင်း (回答数 / 母数)", thRate: "မှန်ကန်မှု နှုန်း (正解率)",
+    overall: "စုစုပေါင်း (全体)",
+    statusNum: "မေးခွန်း နံပါတ်", statusCur: "လက်ရှိ", statusOf: function(n){ return "မေးခွန်း " + n + " ခုအနက်"; },
+    statusOk: "⭕ အဖြေမှန်", statusNg: "❌ အဖြေမှား", statusRate: "မှန်ကန်မှု နှုန်း",
+    report: "မေးခွန်း အစီရင်ခံရန် (問題報告)", genreBadge: function(n){ return "အမျိုးအစား: " + n; },
+    qNum: function(n){ return "မေးခွန်း " + n; },
+    figAlt: "မေးခွန်း၏ ပုံ", choiceAlt: function(m){ return "ရွေးချယ်စရာ " + m + " ၏ ပုံ"; },
+    figMissing: "ဤမေးခွန်း၏ ပုံ အချက်အလက်ကို ရယူ၍ မရပါ။",
+    figMissingLink: "အောက်ရှိ ရှင်းလင်းချက် link စာမျက်နှာတွင် ပုံကို စစ်ဆေးပါ။",
+    choiceImgMissing: "(ရွေးချယ်စရာ၏ ပုံ အချက်အလက်ကို ရယူ၍ မရပါ)",
+    verdictOk: "⭕မှန်ကန်သည်", backTop: "ထိပ်သို့ ပြန်သွားရန် (トップへ戻る)",
+    finishTitle: "ပင်ပန်းသွားပါပြီ！ (おつかれさまでした)",
+    finishScore: function(n,ok,rate){ return "မေးခွန်း " + n + " ခုအနက် " + ok + " ခု မှန်ကန်သည် (မှန်ကန်မှု နှုန်း " + rate + "%)"; },
+    resultOk: "မှန်ကန်သည် (正解)", resultNg: "မှားယွင်းသည် (不正解)",
+    answerLine: function(m){ return "အဖြေမှန်မှာ 「" + m + "」 ဖြစ်သည်"; },
+    expLink: "ရှင်းလင်းချက် ကြည့်ရန် (解説を見る)", expShow: "site အတွင်း ရှင်းလင်းချက် (サイト内解説)", expHide: "ရှင်းလင်းချက် ပိတ်ရန်",
+    stay: "လက်ရှိ မေးခွန်း (今の問題)", next: "နောက် မေးခွန်းသို့ (次の問題へ)", seeResult: "ရလဒ် ကြည့်ရန် (結果を見る)",
+    reportTitle: "မေးခွန်း အစီရင်ခံရန် (問題報告)",
+    reportTarget: function(num, app){ return "ပစ်မှတ်: မေးခွန်း နံပါတ် " + num + (app ? " (Reiwa " + app[0] + " နှစ် " + app[1] + " လ မေးခွန်း " + app[2] + ")" : ""); },
+    reportPlaceholder: "မေးခွန်းစာသား・ရွေးချယ်စရာ・အဖြေမှန် စသည်တို့၏ အမှားကို ရေးပါ",
+    reportNote: "အစီရင်ခံချက်ကို ပြင်ပသို့ မပို့ဘဲ ဤ device တွင်သာ သိမ်းဆည်းသည်။ ကူးယူ၍ လိုအပ်သော သူထံ ပို့ပါ။",
+    cancel: "ပယ်ဖျက်ရန် (キャンセル)", reportCopy: "အကြောင်းအရာ ကူးယူရန်", reportSave: "သိမ်းဆည်းရန်",
+    reportEmpty: "အစီရင်ခံချက် အကြောင်းအရာ ထည့်ပါ။",
+    reportSaved: "ဤ device တွင် သိမ်းဆည်းပြီး (ပြင်ပသို့ မပို့ပါ)။",
+    reportCopied: "အစီရင်ခံချက် ကူးယူပြီး။", urlCopied: "အခြေအနေ URL ကူးယူပြီး။",
+    copyFail: "ကူးယူ၍ မရပါ။ ကိုယ်တိုင် ရွေးချယ်၍ ကူးယူပါ။",
+    reportCopyHead: function(num){ return "【မေးခွန်း အစီရင်ခံချက်】မေးခွန်း နံပါတ် " + num + "\n"; },
+    syncUnconfigured: "Sync မသတ်မှတ်ရသေးပါ (ဤ device တွင်သာ သိမ်းဆည်းသည်)",
+    syncSignedOut: "Login မဝင်ရသေးပါ (ဤ device တွင်သာ သိမ်းဆည်းသည်)",
+    syncLogin: "Google ဖြင့် Login ဝင်၍ Sync လုပ်ရန်",
+    syncLogout: "Logout (ログアウト)",
+    syncing: "Sync လုပ်နေသည်", syncError: "Sync အမှား",
+    syncLoadFail: "Firebase ကို ဖတ်၍ မရပါ"
+  }
+};
+function L(){ return I18N[lang]; }
+function qText(q, key){
+  if (lang === "my"){
+    var v = q[key + "My"];
+    if (v) return v;
+  }
+  return q[key] || "";
 }
 
 /* ---------- 回答記録（アカウントごとに分離、QuestionId単位） ---------- */
@@ -379,21 +519,24 @@ function displayAppearance(q, exam){
 }
 
 function buildFilterOptions(){
-  var html = '<option value="ALL">全部</option>' +
-             '<option value="RECENT_3">直近3年</option>';
+  var examVal = $("selExam").value, genreVal = $("selGenre").value;
+  var html = '<option value="ALL">' + esc(L().all) + '</option>' +
+             '<option value="RECENT_3">' + esc(L().recent3) + '</option>';
   years.forEach(function(y){
-    html += '<option value="R_' + y + '">令和' + y + '年</option>';
+    html += '<option value="R_' + y + '">' + esc(L().year(y)) + '</option>';
   });
   periods.forEach(function(p){
-    html += '<option value="R_' + p.year + '_' + p.month + '">令和' +
-            p.year + '年' + p.month + '月</option>';
+    html += '<option value="R_' + p.year + '_' + p.month + '">' +
+            esc(L().yearMonth(p.year, p.month)) + '</option>';
   });
   $("selExam").innerHTML = html;
-  var g = '<option value="A">全部</option>';
+  if (examVal) $("selExam").value = examVal;
+  var g = '<option value="A">' + esc(L().all) + '</option>';
   GENRES.forEach(function(x){
-    g += '<option value="' + esc(x.code) + '">' + esc(x.name) + '</option>';
+    g += '<option value="' + esc(x.code) + '">' + esc(genreName(x.code)) + '</option>';
   });
   $("selGenre").innerHTML = g;
+  if (genreVal) $("selGenre").value = genreVal;
 }
 
 /* ---------- 条件・URL ---------- */
@@ -463,16 +606,13 @@ function refreshTop(){
   var qlist = parseQList(c.q);
   var info;
   if (qlist){
-    info = list.length
-      ? "問題番号指定: <strong>" + list.length + "問</strong>が出題されます"
-      : "指定された問題番号が見つかりません。";
+    info = list.length ? L().candQ(list.length) : esc(L().candQNone);
   } else if (!list.length){
-    info = "条件に合う問題がありません。条件を変えてください。";
+    info = esc(L().candNone);
   } else {
     var take = (c.count === "ALL") ? list.length
                : Math.min(parseInt(c.count, 10), list.length);
-    info = "条件に合う問題: <strong>" + list.length + "問</strong>（うち <strong>" +
-           take + "問</strong>を出題）";
+    info = L().cand(list.length, take);
   }
   $("candidateInfo").innerHTML = info;
   $("startBtn").disabled = !list.length;
@@ -496,13 +636,15 @@ function statsHtml(title, sourceRecords){
            "</td><td>" + n + " / " + denom + "</td><td>" + rate + "</td></tr>";
   }
   var html = "<h2>" + esc(title) + '</h2><div class="table-wrap"><table>' +
-    "<thead><tr><th>分野</th><th>正解</th><th>不正解</th><th>回答数 / 母数</th><th>正解率</th></tr></thead><tbody>";
-  html += row("全体", total, QUESTIONS.length);
-  GENRES.forEach(function(g){ html += row(g.name, per[g.code], g.total); });
+    "<thead><tr><th>" + esc(L().thGenre) + "</th><th>" + esc(L().thOk) + "</th><th>" +
+    esc(L().thNg) + "</th><th>" + esc(L().thAnswered) + "</th><th>" + esc(L().thRate) +
+    "</th></tr></thead><tbody>";
+  html += row(L().overall, total, QUESTIONS.length);
+  GENRES.forEach(function(g){ html += row(genreName(g.code), per[g.code], g.total); });
   return html + "</tbody></table></div>";
 }
 function renderTopStats(){
-  $("topStats").innerHTML = statsHtml("全体成績（最新回答）", records);
+  $("topStats").innerHTML = statsHtml(L().statsTop, records);
 }
 
 /* ---------- 出題 ---------- */
@@ -544,37 +686,41 @@ function renderStatus(q){
   var done = session.ok + session.ng;
   var rate = done ? (session.ok / done * 100).toFixed(1) : "0.0";
   $("statusBar").innerHTML =
-    "<span>問題番号: <strong>" + q.num + "</strong></span>" +
-    "<span>現在: <strong>" + (session.index + 1) + "</strong> / " + session.list.length + "問目</span>" +
-    "<span>⭕ 正答: <strong>" + session.ok + "</strong></span>" +
-    "<span>❌ 誤答: <strong>" + session.ng + "</strong></span>" +
-    "<span>正解率: <strong>" + rate + "</strong>%</span>" +
+    "<span>" + esc(L().statusNum) + ": <strong>" + q.num + "</strong></span>" +
+    "<span>" + esc(L().statusCur) + ": <strong>" + (session.index + 1) + "</strong> / " + esc(L().statusOf(session.list.length)) + "</span>" +
+    "<span>" + esc(L().statusOk) + ": <strong>" + session.ok + "</strong></span>" +
+    "<span>" + esc(L().statusNg) + ": <strong>" + session.ng + "</strong></span>" +
+    "<span>" + esc(L().statusRate) + ": <strong>" + rate + "</strong>%</span>" +
     '<span class="spacer"></span>' +
-    '<button type="button" class="report-btn" id="reportBtn">問題報告</button>';
+    '<button type="button" class="report-btn" id="reportBtn">' + esc(L().report) + '</button>';
   $("reportBtn").addEventListener("click", openReport);
 }
 function genreName(code){
+  if (lang === "my" && GENRE_MY[code]) return GENRE_MY[code];
   for (var i = 0; i < GENRES.length; i++)
     if (GENRES[i].code === code) return GENRES[i].name;
-  return "その他";
+  return lang === "my" ? GENRE_MY.O : "その他";
 }
-function renderQuestion(){
+function renderQuestion(preserve){
   var q = session.list[session.index];
-  session.answered = false;
+  var wasAnswered = preserve && session.answered;
+  var chosen = preserve ? session.chosen : null;
+  if (!preserve){ session.answered = false; session.chosen = null; }
   renderStatus(q);
   var app = displayAppearance(q, session.exam);
-  $("qExam").textContent = app ? ("令和" + app[0] + "年" + app[1] + "月") : "";
-  $("qNum").textContent = app ? ("問 " + app[2]) : "";
-  $("qGenre").textContent = "ジャンル: " + genreName(q.genre);
+  $("qExam").textContent = app ? L().yearMonth(app[0], app[1]) : "";
+  $("qNum").textContent = app ? L().qNum(app[2]) : "";
+  $("qGenre").textContent = L().genreBadge(genreName(q.genre));
   var html = "";
-  if (q.q1) html += '<p class="q-text">' + esc(q.q1) + "</p>";
+  var q1 = qText(q, "q1"), q2 = qText(q, "q2");
+  if (q1) html += '<p class="q-text">' + esc(q1) + "</p>";
   if (q.figure){
-    html += '<figure class="q-fig"><img src="' + q.figure + '" alt="問題の図"></figure>';
+    html += '<figure class="q-fig"><img src="' + q.figure + '" alt="' + esc(L().figAlt) + '"></figure>';
   } else if (q.figureBroken){
-    html += '<div class="fig-missing">この問題の図データが取得できていません。' +
-      (q.expUrl ? '下の「解説を見る」先のページで図を確認してください。' : '') + "</div>";
+    html += '<div class="fig-missing">' + esc(L().figMissing) +
+      (q.expUrl ? esc(L().figMissingLink) : '') + "</div>";
   }
-  if (q.q2) html += '<p class="q-text">' + esc(q.q2) + "</p>";
+  if (q2) html += '<p class="q-text">' + esc(q2) + "</p>";
   $("qBody").innerHTML = html;
   var box = $("qChoices");
   box.innerHTML = "";
@@ -583,19 +729,39 @@ function renderQuestion(){
     btn.type = "button";
     btn.className = "choice-btn";
     var inner = '<span class="mark">' + MARKS[i] + "</span>";
-    if (choice.img) inner += '<img src="' + choice.img + '" alt="選択肢' + MARKS[i] + 'の図">';
-    if (choice.text) inner += "<span>" + esc(choice.text) + "</span>";
+    if (choice.img) inner += '<img src="' + choice.img + '" alt="' + esc(L().choiceAlt(MARKS[i])) + '">';
+    var ctext = (lang === "my" && choice.textMy) ? choice.textMy : choice.text;
+    if (ctext) inner += "<span>" + esc(ctext) + "</span>";
     if (!choice.img && !choice.text && choice.imgBroken)
-      inner += "<span>（選択肢の図データが取得できていません）</span>";
+      inner += "<span>" + esc(L().choiceImgMissing) + "</span>";
     btn.innerHTML = inner;
     btn.addEventListener("click", function(){ answer(i); });
     box.appendChild(btn);
   });
-  window.scrollTo(0, 0);
+  if (wasAnswered){
+    session.answered = true;
+    session.chosen = chosen;
+    markChoices(q, chosen);
+  }
+  if (!preserve) window.scrollTo(0, 0);
+}
+function markChoices(q, chosen){
+  var btns = $("qChoices").children;
+  for (var k = 0; k < btns.length; k++){
+    btns[k].disabled = true;
+    if (k === q.answer){
+      btns[k].classList.add("correct");
+      btns[k].insertAdjacentHTML("beforeend", '<span class="verdict">' + esc(L().verdictOk) + '</span>');
+    } else if (k === chosen){
+      btns[k].classList.add("wrong");
+      btns[k].insertAdjacentHTML("beforeend", '<span class="verdict">❌</span>');
+    }
+  }
 }
 function answer(i){
   if (!session || session.answered) return;
   session.answered = true;
+  session.chosen = i;
   var q = session.list[session.index];
   var correct = (i === q.answer);
   if (correct) session.ok++; else session.ng++;
@@ -605,29 +771,22 @@ function answer(i){
   saveRecords();
   if (window.SyncApp) window.SyncApp.push();
   renderStatus(q);
-  var btns = $("qChoices").children;
-  for (var k = 0; k < btns.length; k++){
-    btns[k].disabled = true;
-    if (k === q.answer){
-      btns[k].classList.add("correct");
-      btns[k].insertAdjacentHTML("beforeend", '<span class="verdict">⭕正解</span>');
-    } else if (k === i){
-      btns[k].classList.add("wrong");
-      btns[k].insertAdjacentHTML("beforeend", '<span class="verdict">❌</span>');
-    }
-  }
+  markChoices(q, i);
   openResult(q, correct);
 }
-function openResult(q, correct){
+function openResult(q, correct, keepExpOpen){
   var title = $("resultTitle");
-  title.textContent = correct ? "正解" : "不正解";
+  title.textContent = correct ? L().resultOk : L().resultNg;
   title.className = "result " + (correct ? "ok" : "ng");
-  $("resultAnswer").textContent = "正答は「" + MARKS[q.answer] + "」です";
+  $("resultAnswer").textContent = L().answerLine(MARKS[q.answer]);
   var exp = $("resultExp");
-  exp.textContent = q.exp || "";
-  exp.classList.add("hidden");
-  $("toggleExpBtn").textContent = "サイト内解説";
-  $("toggleExpBtn").classList.toggle("hidden", !q.exp);
+  var expText = qText(q, "exp");
+  exp.textContent = expText || "";
+  exp.classList.toggle("hidden", !keepExpOpen);
+  $("toggleExpBtn").textContent = keepExpOpen ? L().expHide : L().expShow;
+  $("toggleExpBtn").classList.toggle("hidden", !expText);
+  $("resultExpLink").textContent = L().expLink;
+  $("stayBtn").textContent = L().stay;
   var link = $("resultExpLink");
   if (q.expUrl){
     link.href = q.expUrl;
@@ -636,7 +795,7 @@ function openResult(q, correct){
     link.classList.add("hidden");
   }
   $("nextBtn").textContent =
-    (session.index + 1 >= session.list.length) ? "結果を見る" : "次の問題へ";
+    (session.index + 1 >= session.list.length) ? L().seeResult : L().next;
   $("resultModal").classList.add("open");
 }
 function closeResult(){ $("resultModal").classList.remove("open"); }
@@ -648,10 +807,10 @@ function nextQuestion(){
 function finishQuiz(){
   var n = session.list.length;
   var rate = n ? (session.ok / n * 100).toFixed(1) : "0.0";
-  $("finishScore").textContent = n + "問中 " + session.ok + "問正解（正解率 " + rate + "%）";
+  $("finishScore").textContent = L().finishScore(n, session.ok, rate);
   $("finishStats").innerHTML =
-    statsHtml("今回の成績", session.sessionRecords) +
-    statsHtml("全体成績（最新回答）", records);
+    statsHtml(L().statsSession, session.sessionRecords) +
+    statsHtml(L().statsTop, records);
   showView("viewFinish");
   window.scrollTo(0, 0);
 }
@@ -660,8 +819,7 @@ function finishQuiz(){
 function openReport(){
   var q = session.list[session.index];
   var app = displayAppearance(q, session.exam);
-  $("reportTarget").textContent = "対象: 問題番号 " + q.num +
-    (app ? "（令和" + app[0] + "年" + app[1] + "月 問" + app[2] + "）" : "");
+  $("reportTarget").textContent = L().reportTarget(q.num, app);
   $("reportText").value = "";
   $("reportModal").classList.add("open");
 }
@@ -672,7 +830,7 @@ function reportPayload(){
 }
 function saveReport(){
   var payload = reportPayload();
-  if (!payload.text){ alert("報告内容を入力してください。"); return; }
+  if (!payload.text){ alert(L().reportEmpty); return; }
   try {
     var key = LS_PREFIX + "reports";
     var arr = JSON.parse(localStorage.getItem(key) || "[]");
@@ -680,7 +838,7 @@ function saveReport(){
     localStorage.setItem(key, JSON.stringify(arr));
   } catch(e){}
   $("reportModal").classList.remove("open");
-  alert("この端末に保存しました（外部へは送信されていません）。");
+  alert(L().reportSaved);
 }
 function copyText(text, doneMsg){
   function fallback(){
@@ -688,7 +846,7 @@ function copyText(text, doneMsg){
     ta.value = text; document.body.appendChild(ta);
     ta.select();
     try { document.execCommand("copy"); alert(doneMsg); }
-    catch(e){ alert("コピーできませんでした。手動で選択してコピーしてください。"); }
+    catch(e){ alert(L().copyFail); }
     document.body.removeChild(ta);
   }
   if (navigator.clipboard && navigator.clipboard.writeText){
@@ -696,24 +854,98 @@ function copyText(text, doneMsg){
   } else fallback();
 }
 
+
+/* ---------- 言語切替 ---------- */
+function setOptText(selId, value, text){
+  var el = $(selId);
+  for (var i = 0; i < el.options.length; i++)
+    if (el.options[i].value === value) el.options[i].textContent = text;
+}
+function applyLang(){
+  var t = L();
+  var scrollY = window.scrollY;
+  document.documentElement.lang = (lang === "my") ? "my" : "ja";
+  document.body.classList.toggle("my", lang === "my");
+  document.title = t.docTitle;
+  $("siteTitle").textContent = t.title;
+  $("lblMode").textContent = t.lblMode;
+  $("lblExam").textContent = t.lblExam;
+  $("lblGenre").textContent = t.lblGenre;
+  $("lblTarget").textContent = t.lblTarget;
+  $("lblCount").textContent = t.lblCount;
+  setOptText("selMode", "random", t.modeRandom);
+  setOptText("selMode", "sequential", t.modeSeq);
+  setOptText("selTarget", "all", t.targetAll);
+  setOptText("selTarget", "wrong", t.targetWrong);
+  setOptText("selTarget", "unanswered", t.targetUnanswered);
+  setOptText("selCount", "ALL", t.all);
+  ["5","10","20","30","60"].forEach(function(n){ setOptText("selCount", n, t.countOpt(n)); });
+  $("startBtn").textContent = t.start;
+  $("urlLabel").textContent = t.urlLabel;
+  $("copyUrlBtn").textContent = t.copyUrl;
+  $("lblQ").textContent = t.lblQ;
+  $("inpQ").placeholder = t.qPlaceholder;
+  $("quitBtn").textContent = t.backTop;
+  $("backTopBtn").textContent = t.backTop;
+  $("finishTitle").textContent = t.finishTitle;
+  $("reportTitle").textContent = t.reportTitle;
+  $("reportText").placeholder = t.reportPlaceholder;
+  $("reportNote").textContent = t.reportNote;
+  $("reportCancelBtn").textContent = t.cancel;
+  $("reportCopyBtn").textContent = t.reportCopy;
+  $("reportSaveBtn").textContent = t.reportSave;
+  $("stayBtn").textContent = t.stay;
+  $("resultExpLink").textContent = t.expLink;
+  if (DATA.note || DATA.noteMy)
+    $("dataNote").textContent = (lang === "my" && DATA.noteMy) ? DATA.noteMy : (DATA.note || "");
+  buildFilterOptions();
+  refreshTop();
+  if (session && !$("viewQuiz").classList.contains("hidden")){
+    var modalOpen = $("resultModal").classList.contains("open");
+    var expOpen = !$("resultExp").classList.contains("hidden");
+    renderQuestion(true);
+    if (modalOpen && session.answered){
+      var q = session.list[session.index];
+      openResult(q, session.chosen === q.answer, expOpen);
+    }
+    if ($("reportModal").classList.contains("open")){
+      var rq = session.list[session.index];
+      $("reportTarget").textContent =
+        L().reportTarget(rq.num, displayAppearance(rq, session.exam));
+    }
+  } else if (session && !$("viewFinish").classList.contains("hidden")){
+    finishQuiz();
+  }
+  if (window.SyncApp && window.SyncApp.renderLang) window.SyncApp.renderLang();
+  window.scrollTo(0, scrollY);
+}
+$("langBtn").addEventListener("click", function(){
+  lang = (lang === "ja") ? "my" : "ja";
+  try {
+    localStorage.setItem(LANG_KEY, lang);
+    localStorage.setItem("past40_lang", lang);
+    localStorage.setItem("fe42_lang", lang);
+  } catch(e){}
+  applyLang();
+});
+
 /* ---------- 初期化 ---------- */
 buildFilterOptions();
 applyConditionsFromUrl();
-if (DATA.note) $("dataNote").textContent = DATA.note;
-refreshTop();
+applyLang();
 ["selMode","selExam","selGenre","selTarget","selCount"].forEach(function(id){
   $(id).addEventListener("change", refreshTop);
 });
 $("inpQ").addEventListener("input", refreshTop);
 $("startBtn").addEventListener("click", startQuiz);
 $("copyUrlBtn").addEventListener("click", function(){
-  copyText($("condUrl").value, "条件URLをコピーしました。");
+  copyText($("condUrl").value, L().urlCopied);
 });
 $("toggleExpBtn").addEventListener("click", function(){
   var exp = $("resultExp");
   var willShow = exp.classList.contains("hidden");
   exp.classList.toggle("hidden", !willShow);
-  $("toggleExpBtn").textContent = willShow ? "解説を閉じる" : "サイト内解説";
+  $("toggleExpBtn").textContent = willShow ? L().expHide : L().expShow;
 });
 $("stayBtn").addEventListener("click", closeResult);
 $("nextBtn").addEventListener("click", nextQuestion);
@@ -729,8 +961,7 @@ $("reportCancelBtn").addEventListener("click", function(){
 $("reportSaveBtn").addEventListener("click", saveReport);
 $("reportCopyBtn").addEventListener("click", function(){
   var p = reportPayload();
-  copyText("【問題報告】問題番号 " + p.num + "\n" + p.text,
-           "報告内容をコピーしました。");
+  copyText(L().reportCopyHead(p.num) + p.text, L().reportCopied);
 });
 document.addEventListener("keydown", function(e){
   if (e.key === "Escape"){
@@ -755,7 +986,12 @@ if ("serviceWorker" in navigator){
 window.SyncApp = (function(){
   var APP_DOC = "kamoku-a-past-exam";
   var statusEl = $("syncStatus"), btnEl = $("syncBtn");
-  var cfg = window.FIREBASE_CONFIG || {};
+  var cfg = Object.assign({}, window.FIREBASE_CONFIG || {});
+  // 同一ドメイン認証: authDomainを自ドメインにし、vercel.jsonのrewritesで
+  // /__/auth/* を kamoku-a.firebaseapp.com へ中継する（リダイレクト戻り時の
+  // ストレージ制限でログイン状態が切れる問題への対策）。localhostでは従来通り。
+  if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1")
+    cfg.authDomain = location.hostname;
   function configured(c){
     return c && c.apiKey && c.authDomain && c.projectId && c.appId &&
       !/ここに貼る|YOUR_|XXXX|placeholder/i.test(
@@ -765,23 +1001,23 @@ window.SyncApp = (function(){
   var state = "connecting", userLabel = "", errorMsg = "";
   function render(){
     if (state === "unconfigured"){
-      statusEl.textContent = "同期未設定（この端末のみに保存）";
+      statusEl.textContent = L().syncUnconfigured;
       btnEl.classList.add("hidden");
     } else if (state === "connecting"){
-      statusEl.textContent = "同期状態を確認中…";
+      statusEl.textContent = L().syncChecking;
       btnEl.classList.add("hidden");
     } else if (state === "signedOut"){
-      statusEl.textContent = "未ログイン（この端末のみに保存）";
-      btnEl.textContent = "Googleでログインして同期";
+      statusEl.textContent = L().syncSignedOut;
+      btnEl.textContent = L().syncLogin;
       btnEl.classList.remove("hidden");
     } else if (state === "signedIn"){
-      statusEl.innerHTML = '<span class="ok">✅ 同期中</span>' +
+      statusEl.innerHTML = '<span class="ok">✅ ' + esc(L().syncing) + '</span>' +
         (userLabel ? "：" + esc(userLabel) : "");
-      btnEl.textContent = "ログアウト";
+      btnEl.textContent = L().syncLogout;
       btnEl.classList.remove("hidden");
     } else if (state === "error"){
-      statusEl.textContent = "同期エラー" + (errorMsg ? "：" + errorMsg : "");
-      btnEl.textContent = "Googleでログインして同期";
+      statusEl.textContent = L().syncError + (errorMsg ? "：" + errorMsg : "");
+      btnEl.textContent = L().syncLogin;
       btnEl.classList.remove("hidden");
     }
   }
@@ -855,9 +1091,11 @@ window.SyncApp = (function(){
       auth.signInWithPopup(provider).catch(function(e){
         if (e && (e.code === "auth/popup-blocked" ||
                   e.code === "auth/operation-not-supported-in-this-environment")){
-          auth.signInWithRedirect(provider);
-        } else if (e && e.code !== "auth/popup-closed-by-user" &&
-                   e.code !== "auth/cancelled-popup-request"){
+          auth.signInWithRedirect(provider).catch(function(e2){
+            state = "error"; errorMsg = (e2 && e2.code) || String(e2); render();
+          });
+        } else {
+          // popup-closed-by-user等も無言にせず理由を表示する
           state = "error"; errorMsg = (e && e.code) || String(e); render();
         }
       });
@@ -875,15 +1113,19 @@ window.SyncApp = (function(){
         firebase.initializeApp(cfg);
         auth = firebase.auth();
         db = firebase.firestore();
+        // リダイレクト方式で戻ってきた場合の結果・エラーを握りつぶさない
+        auth.getRedirectResult().catch(function(e){
+          state = "error"; errorMsg = (e && e.code) || String(e); render();
+        });
         auth.onAuthStateChanged(function(user){
           if (user) onSignedIn(user); else onSignedOut();
         });
       })
       .catch(function(){
-        state = "error"; errorMsg = "Firebaseを読み込めませんでした"; render();
+        state = "error"; errorMsg = L().syncLoadFail; render();
       });
   }
-  return { push: push };
+  return { push: push, renderLang: render };
 })();
 </script>
 </body>
