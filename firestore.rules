@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// 過去問アプリ（科目A）自動同期用 Firestore セキュリティルール
+// 方針: ログインした本人の記録だけを読み書きできる。
+// 記録の置き場所: users/{uid}/apps/kamoku-a-past-exam
+// 既存の科目A 40days 等と同じ「本人の users/{uid}/apps/{appId} のみ」
+// ルールで足りるため、既にこのルールが設定済みなら変更は不要です。
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 本人のアプリ記録のみ許可
+    match /users/{uid}/apps/{appId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == uid;
+    }
+
+    // それ以外はすべて拒否
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
